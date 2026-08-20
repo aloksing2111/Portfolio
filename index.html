@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alok Singh — Video Editor</title>
+<meta name="description" content="Alok Singh — freelance video editor in Delhi. Fitness, cinematic, tech and motion graphics edits. Cuts that hold attention.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23121212'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23F3541A' stroke-width='7'/%3E%3Cpolygon points='42,36 42,64 66,50' fill='%23F3541A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121212;
+    --panel:#1a1815;
+    --panel-2:#201d19;
+    --ink:#EDE8DE;
+    --ink-dim:#A7A29A;
+    --mono-grey:#6F6B65;
+    --accent:#F3541A;
+    --accent-dim:rgba(243,84,26,0.14);
+    --accent-dim-2:rgba(243,84,26,0.28);
+    --line:rgba(237,232,222,0.10);
+    --line-strong:rgba(237,232,222,0.18);
+    --maxw:1180px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body:not(.leader-done){ overflow:hidden; height:100vh; }
+
+  h1,h2,h3{ margin:0; font-family:'Anton', sans-serif; font-weight:400; letter-spacing:0.01em; text-transform:uppercase; }
+  p{ margin:0; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  img,svg{ display:block; max-width:100%; }
+
+  ::selection{ background:var(--accent); color:#121212; }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 32px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:16px; height:1px; background:var(--accent); display:inline-block; }
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in-view{ opacity:1; transform:none; }
+  .reveal-delay-1{ transition-delay:.08s; }
+  .reveal-delay-2{ transition-delay:.16s; }
+  .reveal-delay-3{ transition-delay:.24s; }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:0.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.001ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+
+  /* ---------- SMPTE leader intro ---------- */
+  .leader{
+    position:fixed; inset:0; z-index:999;
+    background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .55s ease;
+  }
+  .leader.leader-done{ opacity:0; pointer-events:none; }
+  .leader-ring{ width:min(38vw,220px); height:min(38vw,220px); position:relative; }
+  .leader-ring svg{ width:100%; height:100%; }
+  .leader-circle{ fill:none; stroke:var(--line-strong); stroke-width:2; }
+  .leader-tick{ stroke:var(--line-strong); stroke-width:2; }
+  .leader-sweep{ stroke:var(--accent); stroke-width:3; transform-origin:100px 100px; animation:sweep 1.44s linear infinite; }
+  @keyframes sweep{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+  .leader-number{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Anton', sans-serif; font-size:min(11vw,64px); color:var(--ink);
+  }
+  .leader-label{
+    position:absolute; bottom:-42px; left:50%; transform:translateX(-50%);
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.24em; color:var(--mono-grey); white-space:nowrap;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:60;
+    background:rgba(18,18,18,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{ display:flex; align-items:center; justify-content:space-between; height:72px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Anton',sans-serif; font-size:17px; letter-spacing:.02em; }
+  .brand-dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--accent-dim); animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1;} 50%{ opacity:.45;} }
+  .nav-links{ display:flex; align-items:center; gap:36px; }
+  .nav-links a{ font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-dim); transition:color .2s ease; position:relative; }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-tc{ font-size:12px; color:var(--mono-grey); letter-spacing:.05em; display:flex; align-items:center; gap:10px; }
+  .nav-cta{
+    border:1px solid var(--line-strong); padding:9px 16px; border-radius:2px; font-size:12px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--ink); transition:border-color .2s ease, background .2s ease;
+  }
+  .nav-cta:hover{ border-color:var(--accent); background:var(--accent-dim); }
+  @media (max-width:860px){ .nav-links a:not(.nav-cta-wrap){ display:none; } .nav-tc{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:110px 0 90px; position:relative; }
+  .hero-grid{ display:grid; grid-template-columns:1fr; gap:28px; }
+  .hero h1{
+    font-size:clamp(52px,9vw,118px);
+    line-height:0.92;
+    margin:18px 0 22px;
+  }
+  .hero h1 span{ color:var(--accent); }
+  .hero-tagline{ font-size:clamp(17px,2.2vw,22px); color:var(--ink-dim); max-width:640px; line-height:1.5; font-weight:400; }
+  .hero-actions{ display:flex; gap:14px; margin-top:38px; flex-wrap:wrap; }
+  .btn{
+    font-size:13px; letter-spacing:.06em; text-transform:uppercase; padding:15px 26px; border-radius:2px;
+    display:inline-flex; align-items:center; gap:10px; transition:transform .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn-primary{ background:var(--accent); color:#12100e; font-weight:600; }
+  .btn-primary:hover{ transform:translateY(-2px); }
+  .btn-ghost{ border:1px solid var(--line-strong); color:var(--ink); }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  .hero-stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:0;
+    margin-top:64px; border-top:1px solid var(--line); padding-top:26px;
+  }
+  .hero-stats div:not(:last-child){ border-right:1px solid var(--line); }
+  .hero-stats div{ padding-right:24px; }
+  .stat-num{ font-family:'Anton',sans-serif; font-size:clamp(24px,3vw,36px); color:var(--ink); }
+  .stat-label{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mono-grey); margin-top:6px; }
+
+  /* ---------- section shell ---------- */
+  section{ padding:96px 0; border-bottom:1px solid var(--line); }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:52px; flex-wrap:wrap; }
+  .section-title{ font-size:clamp(34px,5vw,56px); margin-top:14px; }
+  .section-note{ max-width:340px; color:var(--ink-dim); font-size:14px; line-height:1.6; }
+
+  /* ---------- about ---------- */
+  .about-grid{ display:grid; grid-template-columns:1.15fr 0.85fr; gap:64px; }
+  .about-bio{ font-size:19px; line-height:1.75; color:var(--ink); font-weight:400; }
+  .about-bio strong{ color:var(--accent); font-weight:600; }
+  .inspector{ background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:26px 28px; }
+  .inspector-title{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mono-grey); margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .inspector-row{ display:flex; justify-content:space-between; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .inspector-row:last-child{ border-bottom:none; }
+  .inspector-row span:first-child{ font-family:'IBM Plex Mono',monospace; color:var(--mono-grey); letter-spacing:.05em; }
+  .inspector-row span:last-child{ color:var(--ink); text-align:right; }
+
+  .tag-row{ display:flex; flex-wrap:wrap; gap:9px; margin-top:26px; }
+  .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.05em; text-transform:uppercase;
+    padding:8px 13px; border:1px solid var(--line-strong); border-radius:2px; color:var(--ink-dim);
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .tag:hover{ border-color:var(--accent); color:var(--accent); }
+  @media (max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- work grid ---------- */
+  .work-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:2px; background:var(--line); border:1px solid var(--line); }
+  .work-card{ background:var(--bg); padding:0; position:relative; overflow:hidden; }
+  .work-thumb{
+    position:relative; aspect-ratio:16/10; overflow:hidden; cursor:pointer;
+    background:
+      repeating-linear-gradient(115deg, rgba(237,232,222,0.035) 0 2px, transparent 2px 34px),
+      linear-gradient(160deg, var(--panel-2), var(--panel) 70%);
+    border-bottom:1px solid var(--line);
+  }
+  .work-thumb::before{
+    content:attr(data-num);
+    position:absolute; left:-0.06em; bottom:-0.22em;
+    font-family:'Anton',sans-serif; font-size:9.5rem; line-height:1; color:rgba(237,232,222,0.05);
+    pointer-events:none;
+  }
+  .work-play{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(1);
+    width:64px; height:64px; border-radius:50%; border:1.5px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center; background:rgba(18,18,18,0.5);
+    transition:transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .work-play svg{ width:16px; height:16px; margin-left:2px; fill:var(--ink); transition:fill .25s ease; }
+  .work-thumb:hover .work-play{ transform:translate(-50%,-50%) scale(1.14); border-color:var(--accent); background:var(--accent); }
+  .work-thumb:hover .work-play svg{ fill:#12100e; }
+  .work-clip{
+    position:absolute; top:16px; left:18px; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    letter-spacing:.1em; color:var(--mono-grey);
+  }
+  .work-genre{
+    position:absolute; top:16px; right:18px; font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--accent); background:var(--accent-dim);
+    padding:5px 9px; border-radius:2px;
+  }
+  .work-body{ padding:22px 24px 28px; }
+  .work-title{ font-family:'Anton',sans-serif; font-size:22px; letter-spacing:.01em; }
+  .work-desc{ font-size:14px; color:var(--ink-dim); line-height:1.6; margin-top:9px; }
+  @media (max-width:760px){ .work-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- testimonials (honest empty state) ---------- */
+  .testi-frame{
+    border:1px dashed var(--line-strong); border-radius:4px; padding:56px 40px;
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;
+    background:repeating-linear-gradient(90deg, transparent 0 22px, rgba(237,232,222,0.028) 22px 23px);
+  }
+  .testi-scrub{ width:100%; max-width:420px; height:3px; background:var(--line-strong); border-radius:2px; position:relative; overflow:hidden; }
+  .testi-scrub::after{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:30%; background:var(--accent);
+    animation:scrub 2.6s ease-in-out infinite;
+  }
+  @keyframes scrub{ 0%{ left:-30%;} 50%{ left:70%;} 100%{ left:-30%;} }
+  .testi-frame h3{ font-size:clamp(24px,3.4vw,32px); }
+  .testi-frame p{ color:var(--ink-dim); font-size:14.5px; max-width:440px; line-height:1.7; }
+
+  /* ---------- contact ---------- */
+  .contact-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:64px; align-items:start; }
+  .contact-lead{ font-size:clamp(28px,4vw,44px); line-height:1.15; }
+  .contact-lead span{ color:var(--accent); }
+  .contact-sub{ margin-top:20px; color:var(--ink-dim); font-size:15px; max-width:460px; line-height:1.7; }
+  .contact-list{ display:flex; flex-direction:column; }
+  .contact-item{
+    display:flex; align-items:center; gap:16px; padding:20px 0; border-bottom:1px solid var(--line);
+    transition:padding-left .25s ease;
+  }
+  .contact-item:first-child{ padding-top:0; }
+  a.contact-item:hover{ padding-left:8px; }
+  .contact-icon{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--line-strong); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .contact-icon svg{ width:16px; height:16px; fill:var(--ink-dim); }
+  a.contact-item:hover .contact-icon{ border-color:var(--accent); }
+  a.contact-item:hover .contact-icon svg{ fill:var(--accent); }
+  .contact-text-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mono-grey); }
+  .contact-text-value{ font-size:16px; margin-top:3px; }
+
+  footer{ padding:34px 0; }
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .footer-note{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mono-grey); letter-spacing:.06em; }
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
+    padding:24px; opacity:0; pointer-events:none; transition:opacity .3s ease;
+  }
+  .modal.open{ opacity:1; pointer-events:auto; }
+  .modal-backdrop{ position:absolute; inset:0; background:rgba(8,8,8,0.86); }
+  .modal-box{
+    position:relative; width:min(920px,100%); background:var(--panel); border:1px solid var(--line-strong);
+    border-radius:6px; overflow:hidden; transform:translateY(16px) scale(.98); transition:transform .3s ease;
+  }
+  .modal.open .modal-box{ transform:translateY(0) scale(1); }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .modal-title{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); }
+  .modal-close{ background:none; border:none; color:var(--ink-dim); font-size:13px; letter-spacing:.08em; padding:6px 10px; }
+  .modal-close:hover{ color:var(--accent); }
+  .modal-frame-wrap{ position:relative; width:100%; aspect-ratio:16/9; background:#000; }
+  .modal-frame-wrap iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  @media (max-width:600px){
+    .wrap{ padding:0 20px; }
+    .hero{ padding:88px 0 64px; }
+    .hero-stats{ grid-template-columns:1fr; gap:16px; }
+    .hero-stats div{ border-right:none !important; padding-right:0; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    .hero-stats div:last-child{ border-bottom:none; padding-bottom:0; }
+    .contact-grid{ grid-template-columns:1fr; gap:40px; }
+    section{ padding:64px 0; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- SMPTE-style countdown leader -->
+  <div class="leader" id="leader" aria-hidden="true">
+    <div class="leader-ring">
+      <svg viewBox="0 0 200 200">
+        <circle class="leader-circle" cx="100" cy="100" r="90"></circle>
+        <line class="leader-sweep" id="leaderSweep" x1="100" y1="100" x2="100" y2="14"></line>
+      </svg>
+      <div class="leader-number" id="leaderNumber">8</div>
+      <div class="leader-label mono">LOADING REEL…</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><span class="brand-dot"></span>ALOK SINGH</div>
+      <nav class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#testimonials">Reviews</a>
+        <a href="#contact" class="nav-cta nav-cta-wrap">Let's talk</a>
+      </nav>
+      <div class="nav-tc mono"><span id="navTC">00:00:00:00</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" style="border-bottom:1px solid var(--line);">
+      <div class="wrap">
+        <div class="eyebrow">FREELANCE VIDEO EDITOR — DELHI, IN</div>
+        <h1 class="reveal in-view">CUTS THAT<br>HOLD <span>ATTENTION.</span></h1>
+        <p class="hero-tagline reveal reveal-delay-1 in-view">Grades that set the mood. Edits that convert. I turn raw footage into fitness, cinematic, tech and motion-graphics content built to keep people watching.</p>
+        <div class="hero-actions reveal reveal-delay-2 in-view">
+          <a href="#work" class="btn btn-primary">View the reel</a>
+          <a href="#contact" class="btn btn-ghost">Get in touch</a>
+        </div>
+        <div class="hero-stats reveal reveal-delay-3 in-view">
+          <div><div class="stat-num">1.5+</div><div class="stat-label">Years Freelance</div></div>
+          <div><div class="stat-num">50+</div><div class="stat-label">Clients Served</div></div>
+          <div><div class="stat-num">4</div><div class="stat-label">Genres — Fitness / Cinematic / Tech / Motion</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="wrap">
+        <div class="eyebrow reveal">ABOUT</div>
+        <div class="about-grid" style="margin-top:14px;">
+          <div class="reveal">
+            <p class="about-bio">Versatile video editor with <strong>1.5+ years</strong> of freelance experience across short-form social content, commercial advertisements, and educational tutorials. Skilled in visual storytelling, colour grading, sound design, and motion graphics — with a track record of delivering high-retention content for <strong>50+ clients</strong> across fitness, automotive, tech, and cinematic genres.</p>
+            <div class="tag-row">
+              <span class="tag">Video Editing</span>
+              <span class="tag">Framing &amp; Cutting</span>
+              <span class="tag">Colour Grading</span>
+              <span class="tag">Sound Design</span>
+              <span class="tag">Motion Graphics</span>
+              <span class="tag">3D Tracking</span>
+            </div>
+          </div>
+          <div class="inspector reveal reveal-delay-1">
+            <div class="inspector-title">Project Settings — Editor.rig</div>
+            <div class="inspector-row"><span>Primary Suite</span><span>DaVinci Resolve</span></div>
+            <div class="inspector-row"><span>Motion / VFX</span><span>Adobe After Effects</span></div>
+            <div class="inspector-row"><span>Mobile Cutdowns</span><span>CapCut Pro (PC)</span></div>
+            <div class="inspector-row"><span>Genres</span><span>Fitness, Cinematic, Tech, Auto</span></div>
+            <div class="inspector-row"><span>Status</span><span style="color:var(--accent);">Open for projects</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow reveal">SELECTED PROJECTS</div>
+            <h2 class="section-title reveal">The Reel</h2>
+          </div>
+          <p class="section-note reveal">Eight cuts pulled straight from the project bin — press play to screen any of them right here.</p>
+        </div>
+
+        <div class="work-grid reveal">
+          <!-- Card 1 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="01" data-id="1nC4qLUZOx3i1XyHfmZFdvzwqL1HS7VTs" data-title="Winn" tabindex="0" role="button" aria-label="Play Winn">
+              <span class="work-clip mono">CLIP_01</span>
+              <span class="work-genre">Fitness</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">Winn</div>
+              <p class="work-desc">Fitness / workout edit — high-energy framing and cutting to drive motivation and momentum.</p>
+            </div>
+          </div>
+          <!-- Card 2 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="02" data-id="1nZgIG3imo_EqHp0b_pWCfo_TPX6hAH13" data-title="Revenge" tabindex="0" role="button" aria-label="Play Revenge">
+              <span class="work-clip mono">CLIP_02</span>
+              <span class="work-genre">Cinematic</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">Revenge</div>
+              <p class="work-desc">Cinematic short-film style edit — narrative pacing, mood-driven colour grading, and sound design.</p>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="03" data-id="1bMIvQttXM082vb3H5fSAW_IyrFtTOyrF" data-title="Tech Channel" tabindex="0" role="button" aria-label="Play Tech Channel">
+              <span class="work-clip mono">CLIP_03</span>
+              <span class="work-genre">Tech</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">Tech Channel</div>
+              <p class="work-desc">Tech / gadget review — clean cuts and on-screen graphics for spec-driven content.</p>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="04" data-id="1EsVKVTbeFb8PtN_G2k9W-iPU3XjPreLe" data-title="The Bumblebee" tabindex="0" role="button" aria-label="Play The Bumblebee">
+              <span class="work-clip mono">CLIP_04</span>
+              <span class="work-genre">Motion GFX</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">The Bumblebee</div>
+              <p class="work-desc">Animation / motion graphics piece — custom motion design and 3D tracking work.</p>
+            </div>
+          </div>
+          <!-- Card 5 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="05" data-id="1kWuG4vKON2xks6Iw5UTXrvS0R_F_PGnq" data-title="Dumbell" tabindex="0" role="button" aria-label="Play Dumbell">
+              <span class="work-clip mono">CLIP_05</span>
+              <span class="work-genre">Fitness</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">Dumbell</div>
+              <p class="work-desc">Fitness / workout edit — punchy sound design layered with fast-paced visual rhythm.</p>
+            </div>
+          </div>
+          <!-- Card 6 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="06" data-id="1K9-zArZ1BtRS73rkTVarPOrKYlmxN3Ls" data-title="TIME" tabindex="0" role="button" aria-label="Play TIME">
+              <span class="work-clip mono">CLIP_06</span>
+              <span class="work-genre">Cinematic</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">TIME</div>
+              <p class="work-desc">Cinematic short-film style edit — atmospheric grading and considered shot transitions.</p>
+            </div>
+          </div>
+          <!-- Card 7 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="07" data-id="1aQiXpPjn2mgRJDIBOLAPvnp4OghxAhZA" data-title="Gym Edit" tabindex="0" role="button" aria-label="Play Gym Edit">
+              <span class="work-clip mono">CLIP_07</span>
+              <span class="work-genre">Fitness</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">Gym Edit</div>
+              <p class="work-desc">Fitness / gym edit — clean coverage of training footage cut for pace and energy.</p>
+            </div>
+          </div>
+          <!-- Card 8 -->
+          <div class="work-card">
+            <div class="work-thumb" data-num="08" data-id="150gI0YqLp2fsajJpTYdliqn_tL_SJRlR" data-title="The Loop" tabindex="0" role="button" aria-label="Play The Loop">
+              <span class="work-clip mono">CLIP_08</span>
+              <span class="work-genre">Fitness</span>
+              <div class="work-play"><svg viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21"></polygon></svg></div>
+            </div>
+            <div class="work-body">
+              <div class="work-title">The Loop</div>
+              <p class="work-desc">Fitness edit — dynamic pacing and beat-synced cuts built for social retention.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS (honest empty state) -->
+    <section id="testimonials">
+      <div class="wrap">
+        <div class="eyebrow reveal">CLIENT NOTES</div>
+        <div class="testi-frame reveal" style="margin-top:14px;">
+          <div class="testi-scrub"></div>
+          <h3>Testimonial reel is still rendering</h3>
+          <p>This section is reserved for direct feedback from the brands and creators Alok has worked with. Nothing's been added yet — check back soon, or be the first voice on it.</p>
+          <a href="#contact" class="btn btn-ghost">Start a project</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" style="border-bottom:none;">
+      <div class="wrap contact-grid">
+        <div class="reveal">
+          <div class="eyebrow">GET IN TOUCH</div>
+          <h2 class="contact-lead" style="margin-top:16px;">Got a project in mind?<br>Let's <span>cut something great</span> together.</h2>
+          <p class="contact-sub">Fastest way to reach me is email or a message on LinkedIn — I usually reply within a day.</p>
+        </div>
+        <div class="contact-list reveal reveal-delay-1">
+          <a class="contact-item" href="mailto:aloksingh2111@gmail.com">
+            <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13Zm2.2.6 7.8 6.1 7.8-6.1H4.2ZM20 7.9l-7.5 5.9a1 1 0 0 1-1.2 0L4 7.9v10.1h16V7.9Z"/></svg></div>
+            <div><div class="contact-text-label mono">Email</div><div class="contact-text-value">aloksingh2111@gmail.com</div></div>
+          </a>
+          <a class="contact-item" href="tel:+919241630085">
+            <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.5 21 3 13.5 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8Z"/></svg></div>
+            <div><div class="contact-text-label mono">Phone</div><div class="contact-text-value">+91 92416 30085</div></div>
+          </a>
+          <a class="contact-item" href="https://www.linkedin.com/in/aloksing" target="_blank" rel="noopener noreferrer">
+            <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1c.5-1 1.9-2 3.9-2 4.2 0 5 2.7 5 6.3V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9-1.8 0-2.1 1.4-2.1 2.8V21h-4V9Z"/></svg></div>
+            <div><div class="contact-text-label mono">LinkedIn</div><div class="contact-text-value">linkedin.com/in/aloksing</div></div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div class="footer-note mono">© <span id="year"></span> ALOK SINGH — VIDEO EDITOR. CUT. THAT'S A WRAP.</div>
+      <div class="footer-note mono">DELHI, IN</div>
+    </div>
+  </footer>
+
+  <!-- Video modal -->
+  <div class="modal" id="reelModal" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title mono" id="reelLabel">CLIP</span>
+        <button class="modal-close mono" id="modalClose">CLOSE ✕</button>
+      </div>
+      <div class="modal-frame-wrap">
+        <iframe id="reelFrame" src="" allow="autoplay" allowfullscreen title="Project preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- SMPTE leader countdown ---- */
+  var leader = document.getElementById('leader');
+  var numberEl = document.getElementById('leaderNumber');
+
+  function finishLeader(){
+    if(!leader) return;
+    leader.classList.add('leader-done');
+    document.body.classList.add('leader-done');
+    setTimeout(function(){ if(leader && leader.parentNode) leader.parentNode.removeChild(leader); }, 600);
+  }
+
+  if(reduceMotion || !leader){
+    finishLeader();
+  }else{
+    var count = 8;
+    var iv = setInterval(function(){
+      count -= 1;
+      if(count <= 0){
+        clearInterval(iv);
+        finishLeader();
+        return;
+      }
+      numberEl.textContent = count;
+    }, 180);
+  }
+
+  /* ---- running timecode in nav ---- */
+  var tcEl = document.getElementById('navTC');
+  var startTime = performance.now();
+  var lastText = '';
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(now){
+    var elapsed = now - startTime;
+    var totalFrames = Math.floor(elapsed / 1000 * 24);
+    var frames = totalFrames % 24;
+    var totalSeconds = Math.floor(elapsed / 1000);
+    var seconds = totalSeconds % 60;
+    var minutes = Math.floor(totalSeconds / 60) % 60;
+    var hours = Math.floor(totalSeconds / 3600);
+    var text = pad(hours) + ':' + pad(minutes) + ':' + pad(seconds) + ':' + pad(frames);
+    if(text !== lastText && tcEl){ tcEl.textContent = text; lastText = text; }
+    requestAnimationFrame(tick);
+  }
+  if(tcEl) requestAnimationFrame(tick);
+
+  /* ---- scroll reveal ---- */
+  var revealEls = document.querySelectorAll('.reveal:not(.in-view)');
+  if('IntersectionObserver' in window && revealEls.length){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  }else{
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+
+  /* ---- video modal ---- */
+  var modal = document.getElementById('reelModal');
+  var frame = document.getElementById('reelFrame');
+  var label = document.getElementById('reelLabel');
+
+  function openReel(id, title){
+    if(!id) return;
+    frame.src = 'https://drive.google.com/file/d/' + id + '/preview';
+    label.textContent = (title || 'CLIP').toUpperCase();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeReel(){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    frame.src = '';
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.work-thumb').forEach(function(thumb){
+    thumb.addEventListener('click', function(){
+      openReel(thumb.getAttribute('data-id'), thumb.getAttribute('data-title'));
+    });
+    thumb.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        openReel(thumb.getAttribute('data-id'), thumb.getAttribute('data-title'));
+      }
+    });
+  });
+
+  document.getElementById('modalClose').addEventListener('click', closeReel);
+  document.getElementById('modalBackdrop').addEventListener('click', closeReel);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.classList.contains('open')) closeReel();
+  });
+})();
+</script>
+</body>
+</html>
